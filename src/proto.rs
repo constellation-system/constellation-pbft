@@ -17,6 +17,9 @@
 // <https://www.gnu.org/licenses/>.
 
 //! Top-level Castro-Liskov PBFT consensus protocol implementation.
+//!
+//! This module provides [`PBFTProto`], which is the top-level protocol
+//! implementation.
 use std::convert::Infallible;
 use std::fmt::Debug;
 use std::fmt::Display;
@@ -42,6 +45,7 @@ use crate::state::PBFTProtoState;
 use crate::state::PBFTProtoTypes;
 use crate::state::PBFTRoundStateCreateError;
 
+/// Newtype for dense inter-round party indexes.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct OutboundPartyIdx(usize);
 

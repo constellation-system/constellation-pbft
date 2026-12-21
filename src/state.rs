@@ -76,6 +76,8 @@ use crate::proto::OutboundPartyIdx;
 
 const SELF_PARTY: usize = 0;
 
+/// Single-round type trait instance for the Castro-Liskov PBFT
+/// protocol.
 #[derive(Clone, Default)]
 pub struct PBFTProtoTypes;
 
@@ -124,7 +126,7 @@ where
     H: Default + HashAlgo,
     H::HashID: Clone + Display + Eq + Hash,
     Party: Clone + Display + Eq + Hash {
-    /// Configuration for creating [PBFTOutbound]s.
+    /// Configuration for creating [`PBFTOutbound`]s.
     outbound_config: PBFTOutboundConfig,
     /// Hash algorithm to use for parties
     hash: H,
@@ -157,7 +159,7 @@ where
 
 /// State for preparation of a request.
 ///
-/// This is slightly more complicated than an [Option], because we
+/// This is slightly more complicated than an [`Option`], because we
 /// need to store the deadline at which we can propose view changes in
 /// the `None` variant.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -259,11 +261,19 @@ pub enum PBFTRoundState<H, Req>
 where
     Req: Clone + Display + Eq + Hash,
     H: HashID {
-    Prepare { prepare: PrepareState<H, Req> },
-    Commit { commit: CommitState<H, Req> }
+    /// Round in the prepare phase.
+    Prepare {
+        /// The prepare state.
+        prepare: PrepareState<H, Req>
+    },
+    /// Round in the commit phase.
+    Commit {
+        /// The commit state.
+        commit: CommitState<H, Req>
+    }
 }
 
-/// Round result for [PBFTRoundState].
+/// Round result for [`PBFTRoundState`].
 pub enum PBFTRoundResult<Req> {
     /// The round successfully completed.
     Complete {
@@ -283,34 +293,79 @@ pub struct PBFTVoteCounts<Req> {
     commit: Vec<(Req, usize)>
 }
 
-/// Errors that can occur creating a [PBFTRoundState].
+/// Errors that can occur creating a [`PBFTRoundState`].
 #[derive(Debug)]
 pub enum PBFTRoundStateCreateError<Party> {
-    BadParty { party: Party },
-    BadHint { party: Party }
+    /// An unknown party was given.
+    BadParty {
+        /// The unknown party.
+        party: Party
+    },
+    /// An unknown party was given as a hint.
+    BadHint {
+        /// The unknown party.
+        party: Party
+    }
 }
 
-/// Errors that can occur creating a [PBFTProtoState].
+/// Errors that can occur creating a [`PBFTProtoState`].
 #[derive(Debug)]
 pub enum PBFTProtoStateCreateError<Parties, Encode> {
-    Parties { err: Parties },
-    Encode { err: Encode }
+    /// Error occurred obtaining the set of parties.
+    Parties {
+        /// The error that occurred obtaining the set of parties.
+        err: Parties
+    },
+    /// Error occurred encoding a party name.
+    Encode {
+        /// The error that ocurred encoding the party name.
+        err: Encode
+    }
 }
 
-/// Errors that can occur updating a [PBFTProtoState].
+/// Errors that can occur updating a [`PBFTProtoState`].
 #[derive(Debug)]
 pub enum PBFTProtoStateUpdateError<H>
 where
     H: Display + HashID {
-    BadParty { id: H },
-    BadSize { err: TryFromSliceError },
-    BadPayload { size: usize }
+    /// Unknown party hash ID.
+    BadParty {
+        /// The unknown hash ID.
+        id: H
+    },
+    /// Slice was the wrong size for the hash ID.
+    ///
+    /// This should never happen.
+    BadSize {
+        /// Slice error.
+        err: TryFromSliceError
+    },
+    /// Bad payload size.
+    ///
+    /// This should never happen.
+    BadPayload {
+        /// The expected payload size.
+        size: usize
+    }
 }
 
+/// Errors that can occur decoding a PBFT batch.
 #[derive(Debug)]
 pub enum PBFTBatchError {
-    Hash { err: TryFromSliceError },
-    BadSize { size: usize }
+    /// Slice was the wrong size for the hash ID.
+    ///
+    /// This should never happen.
+    Hash {
+        /// Slice error.
+        err: TryFromSliceError
+    },
+    /// Bad payload size.
+    ///
+    /// This should never happen.
+    BadSize {
+        /// The expected payload size.
+        size: usize
+    }
 }
 
 fn payload_hashes<H>(

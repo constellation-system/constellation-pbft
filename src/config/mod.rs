@@ -17,6 +17,13 @@
 // <https://www.gnu.org/licenses/>.
 
 //! Configuration objects.
+//!
+//! This module provides configuration objects for creating various
+//! types in this crate.  Configuration objects support
+//! serialization/deserialization through [`serde`], and are designed
+//! specifically to be serialized and deserialized as YAML using
+//! `yaml_serde`.
+
 use std::time::Duration;
 
 use constellation_common::retry::Retry;
@@ -25,6 +32,11 @@ use serde::Deserialize;
 use serde::Serialize;
 
 /// Configuration for a PBFT protocol instance.
+///
+/// # YAML Format
+///
+/// The YAML format is the same as for [`SingleRoundConfig`], with
+/// [`PBFTProtoStateConfig`] as the state type.
 #[derive(
     Clone, Debug, Default, Deserialize, PartialEq, PartialOrd, Serialize,
 )]
@@ -39,6 +51,28 @@ where
 }
 
 /// Configuration for individual rounds for the PBFT consensus protocol.
+///
+/// # YAML Format
+///
+/// The YAML format has the following fields, all of which are optional:
+///
+/// - `view-change-rounds`: Number of rounds after which to initiate a
+///   view-change.
+///
+/// - `view-change-failures`: Total number of failed rounds after
+///   which to initiate a view change.
+///
+/// - `view-change-consecutive-failures`: Number of consecutive failed
+///   rounds after which to initiate a view-change.
+///
+/// - `view-change-time`: Amount of real time after which to initiate
+///   a view-change.
+///
+/// - `view-change-stall-time`: Maximum amount of real time without a
+///   successful round after which to initiate a view-change.
+///
+/// Additionally, this structure incorporates the fields of a
+/// [`PBFTOutboundConfig`].
 #[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
 #[serde(rename = "pbft-state-config")]
 #[serde(rename_all = "kebab-case")]
@@ -66,7 +100,7 @@ pub struct PBFTProtoStateConfig {
     /// This will not trigger if there are no pending transactions.
     #[serde(default = "PBFTProtoStateConfig::default_view_change_stall_time")]
     view_change_stall_time: Option<Duration>,
-    /// Outbound buffer configurations.
+    /// Outbound mailbox configuration.
     #[serde(default)]
     #[serde(flatten)]
     outbound: PBFTOutboundConfig
@@ -90,7 +124,11 @@ impl Default for PBFTProtoStateConfig {
     }
 }
 
-/// Configuration for the PBFT outbound message buffer.
+/// Configuration for the PBFT outbound message mailbox.
+///
+/// # YAML Format
+///
+/// - `retry`: [`Retry`] configuration for sending messages.
 #[derive(Clone, Debug, Deserialize, PartialEq, PartialOrd, Serialize)]
 #[serde(rename = "pbft-config")]
 #[serde(rename_all = "kebab-case")]
@@ -110,6 +148,28 @@ impl Default for PBFTOutboundConfig {
 }
 
 impl PBFTProtoStateConfig {
+    /// Create a `PBFTProtoStateConfig` from its components.
+    ///
+    /// # Parameters
+    ///
+    /// - `outbound`: The outbound mailbox configuration.
+    ///
+    /// - `view_change_rounds`: The number of rounds after which to
+    ///   initiate a view-change.
+    ///
+    /// - `view_change_failures`: The total number of failed rounds
+    ///   after which to initiate a view change.
+    ///
+    /// - `view_change_consecutive_failures`: The number of
+    ///   consecutive failed rounds after which to initiate a
+    ///   view-change.
+    ///
+    /// - `view_change_time`: The amount of real time after which to
+    ///   initiate a view-change.
+    ///
+    /// - `view_change_stall_time`: The maximum amount of real time
+    ///   without a successful round after which to initiate a
+    ///   view-change.
     #[inline]
     pub fn create(
         outbound: PBFTOutboundConfig,
@@ -129,36 +189,68 @@ impl PBFTProtoStateConfig {
         }
     }
 
+    /// Get the outbound mailbox configuration.
     #[inline]
     pub fn outbound(&self) -> &PBFTOutboundConfig {
         &self.outbound
     }
 
+    /// Get the number of rounds after which to initiate a
+    /// view-change.
     #[inline]
     pub fn view_change_rounds(&self) -> usize {
         self.view_change_rounds
     }
 
+    /// Get the total number of failed rounds after which to initiate
+    /// a view change.
     #[inline]
     pub fn view_change_failures(&self) -> usize {
         self.view_change_failures
     }
 
+    /// Get the number of consecutive failed rounds after which to
+    /// initiate a view-change.
     #[inline]
     pub fn view_change_consecutive_failures(&self) -> usize {
         self.view_change_consecutive_failures
     }
 
+    /// Get the amount of real time after which to initiate a
+    /// view-change.
     #[inline]
     pub fn view_change_time(&self) -> Option<Duration> {
         self.view_change_time
     }
 
+    /// Get the maximum amount of real time without a successful round
+    /// after which to initiate a view-change.
     #[inline]
     pub fn view_change_stall_time(&self) -> Option<Duration> {
         self.view_change_stall_time
     }
 
+    /// Decompose a `PBFTProtoStateConfig` into its components.
+    ///
+    /// # Return Value
+    ///
+    /// Returns a tuple consisting of the following:
+    ///
+    /// 1. The outbound mailbox configuration.
+    ///
+    /// 1. The number of rounds after which to initiate a view-change.
+    ///
+    /// 1. The total number of failed rounds after which to initiate a
+    ///    view change.
+    ///
+    /// 1. The number of consecutive failed rounds after which to
+    ///    initiate a view-change.
+    ///
+    /// 1. The amount of real time after which to initiate a
+    ///    view-change.
+    ///
+    /// 1. The maximum amount of real time without a successful round
+    ///    after which to initiate a view-change.
     #[inline]
     pub fn take(
         self
@@ -210,6 +302,13 @@ impl<PartyCodec> PBFTConfig<PartyCodec>
 where
     PartyCodec: Default
 {
+    /// Create a `PBFTConfig from its components.
+    ///
+    /// # Parameters
+    ///
+    /// - `state`: The
+    ///   [`SingleRound`](constellation_consensus_common::round::SingleRound)
+    ///   configuration.
     #[inline]
     pub fn create(
         state: SingleRoundConfig<PartyCodec, PBFTProtoStateConfig>
@@ -217,6 +316,9 @@ where
         PBFTConfig { state: state }
     }
 
+    /// Get the
+    /// [`SingleRound`](constellation_consensus_common::round::SingleRound)
+    /// configuration.
     #[inline]
     pub fn state(
         &self
@@ -224,6 +326,11 @@ where
         &self.state
     }
 
+    /// Decompose this `PBFTConfig` into its components.
+    ///
+    /// # Return Value
+    ///
+    /// Returns a [`SingleRoundConfig`].
     #[inline]
     pub fn take(self) -> SingleRoundConfig<PartyCodec, PBFTProtoStateConfig> {
         self.state
@@ -231,16 +338,27 @@ where
 }
 
 impl PBFTOutboundConfig {
+    /// Create a `PBFTOutboundConfig` from its components.
+    ///
+    /// # Parameters
+    ///
+    /// - `retry`: The retry configuration for outbound messages.
     #[inline]
     pub fn create(retry: Retry) -> Self {
         PBFTOutboundConfig { retry: retry }
     }
 
+    /// The retry configuration for outbound messages.
     #[inline]
     pub fn retry(&self) -> &Retry {
         &self.retry
     }
 
+    /// Decompose this `PBFTOutboundConfig` into its components
+    ///
+    /// # Return Value
+    ///
+    /// Returns the retry configuration for outbound messages.
     #[inline]
     pub fn take(self) -> Retry {
         self.retry

@@ -23,22 +23,19 @@ use std::fmt::Display;
 use std::fmt::Error;
 use std::fmt::Formatter;
 
-use constellation_common::codec::per::PERCodec;
 use constellation_common::hashid::HashID;
 use constellation_consensus_common::round::RoundMsg;
 
-pub use crate::generated::msgs::PbftContent;
-pub use crate::generated::msgs::PbftMsg;
-pub use crate::generated::req::PbftAction;
-pub use crate::generated::req::PbftMember;
-pub use crate::generated::req::PbftRequest;
-pub use crate::generated::req::PbftView;
+pub(crate) use crate::generated::msgs::PbftContent;
+pub(crate) use crate::generated::msgs::PbftMsg;
+pub(crate) use crate::generated::req::PbftAction;
+pub(crate) use crate::generated::req::PbftMember;
+pub(crate) use crate::generated::req::PbftRequest;
+pub(crate) use crate::generated::req::PbftView;
 
 impl Eq for PbftContent {}
 impl Eq for PbftMsg {}
 impl Eq for PbftRequest {}
-
-pub type PBFTMsgPERCodec = PERCodec<PbftMsg, 8348>;
 
 impl<RoundID> RoundMsg<RoundID> for PbftMsg
 where
@@ -185,6 +182,8 @@ use constellation_common::codec::Decoder;
 #[cfg(test)]
 use constellation_common::codec::Encoder;
 #[cfg(test)]
+use constellation_common::codec::per::PERCodec;
+#[cfg(test)]
 use constellation_common::config::Create;
 
 #[cfg(test)]
@@ -196,6 +195,9 @@ use crate::generated::msgs::PbftUpdateAck;
 
 #[cfg(test)]
 const UDP_MTU: usize = 1472;
+
+#[cfg(test)]
+type PBFTMsgPERCodec = PERCodec<PbftMsg, 8348>;
 
 #[cfg(test)]
 fn make_payload_request() -> PbftRequest {
