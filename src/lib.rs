@@ -36,10 +36,9 @@
 #![allow(clippy::redundant_field_names)]
 
 pub mod config;
+pub mod msgs;
 pub mod proto;
 pub mod state;
-
-mod msgs;
 
 #[allow(clippy::all)]
 #[rustfmt::skip]
