@@ -26,6 +26,12 @@
 //! provide a consensus protocol resilient against a Byzantine
 //! Adversary who controls up to but not including 1/3rd of the
 //! parties in the consensus pool.
+//!
+//! # Usage
+//!
+//! Most users of this package will be solely interested in the
+//! [`PBFTProto`](crate::proto::PBFTProto) type, which provides the
+//! top-level PBFT protocol implementation.
 #![allow(incomplete_features)]
 #![allow(clippy::redundant_field_names)]
 

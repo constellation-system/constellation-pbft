@@ -16,7 +16,10 @@
 // License along with this program.  If not, see
 // <https://www.gnu.org/licenses/>.
 
-//! Protocol messages.
+//! Castro-Liskov PBFT protocol messages.
+//!
+//! The protocol message structures in this module are automatically
+//! generated from ASN.1 speifications.
 use std::convert::TryInto;
 use std::fmt::Debug;
 use std::fmt::Display;
@@ -27,18 +30,27 @@ use constellation_common::codec::per::PERCodec;
 use constellation_common::hashid::HashID;
 use constellation_consensus_common::round::RoundMsg;
 
-pub use crate::generated::msgs::PbftContent;
+pub(crate) use crate::generated::msgs::PbftContent;
+/// Top-level Castro-Liskov PBFT message.
+///
+/// This type is automatically generated from an ASN.1 specification.
 pub use crate::generated::msgs::PbftMsg;
-pub use crate::generated::req::PbftAction;
-pub use crate::generated::req::PbftMember;
+pub(crate) use crate::generated::req::PbftAction;
+pub(crate) use crate::generated::req::PbftMember;
+/// A transaction request for the Castro-Liskov PBFT protocol.
+///
+/// This can be a batch, a view-change, or a membership change.
+///
+/// This type is automatically generated from an ASN.1 specification.
 pub use crate::generated::req::PbftRequest;
-pub use crate::generated::req::PbftView;
+pub(crate) use crate::generated::req::PbftView;
+
+/// [`PERCodec`] instance for [`PbftMsg`]s.
+pub type PBFTMsgPERCodec = PERCodec<PbftMsg, 8348>;
 
 impl Eq for PbftContent {}
 impl Eq for PbftMsg {}
 impl Eq for PbftRequest {}
-
-pub type PBFTMsgPERCodec = PERCodec<PbftMsg, 8348>;
 
 impl<RoundID> RoundMsg<RoundID> for PbftMsg
 where
