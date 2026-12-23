@@ -59,17 +59,17 @@ where
 /// - `view-change-rounds`: Number of rounds after which to initiate a
 ///   view-change.
 ///
-/// - `view-change-failures`: Total number of failed rounds after
-///   which to initiate a view change.
+/// - `view-change-failures`: Total number of failed rounds after which to
+///   initiate a view change.
 ///
-/// - `view-change-consecutive-failures`: Number of consecutive failed
-///   rounds after which to initiate a view-change.
+/// - `view-change-consecutive-failures`: Number of consecutive failed rounds
+///   after which to initiate a view-change.
 ///
-/// - `view-change-time`: Amount of real time after which to initiate
-///   a view-change.
+/// - `view-change-time`: Amount of real time after which to initiate a
+///   view-change.
 ///
-/// - `view-change-stall-time`: Maximum amount of real time without a
-///   successful round after which to initiate a view-change.
+/// - `view-change-stall-time`: Maximum amount of real time without a successful
+///   round after which to initiate a view-change.
 ///
 /// Additionally, this structure incorporates the fields of a
 /// [`PBFTOutboundConfig`].
@@ -154,22 +154,20 @@ impl PBFTProtoStateConfig {
     ///
     /// - `outbound`: The outbound mailbox configuration.
     ///
-    /// - `view_change_rounds`: The number of rounds after which to
-    ///   initiate a view-change.
-    ///
-    /// - `view_change_failures`: The total number of failed rounds
-    ///   after which to initiate a view change.
-    ///
-    /// - `view_change_consecutive_failures`: The number of
-    ///   consecutive failed rounds after which to initiate a
+    /// - `view_change_rounds`: The number of rounds after which to initiate a
     ///   view-change.
     ///
-    /// - `view_change_time`: The amount of real time after which to
-    ///   initiate a view-change.
+    /// - `view_change_failures`: The total number of failed rounds after which
+    ///   to initiate a view change.
     ///
-    /// - `view_change_stall_time`: The maximum amount of real time
-    ///   without a successful round after which to initiate a
+    /// - `view_change_consecutive_failures`: The number of consecutive failed
+    ///   rounds after which to initiate a view-change.
+    ///
+    /// - `view_change_time`: The amount of real time after which to initiate a
     ///   view-change.
+    ///
+    /// - `view_change_stall_time`: The maximum amount of real time without a
+    ///   successful round after which to initiate a view-change.
     #[inline]
     pub fn create(
         outbound: PBFTOutboundConfig,
@@ -240,17 +238,16 @@ impl PBFTProtoStateConfig {
     ///
     /// 1. The number of rounds after which to initiate a view-change.
     ///
-    /// 1. The total number of failed rounds after which to initiate a
-    ///    view change.
+    /// 1. The total number of failed rounds after which to initiate a view
+    ///    change.
     ///
-    /// 1. The number of consecutive failed rounds after which to
-    ///    initiate a view-change.
-    ///
-    /// 1. The amount of real time after which to initiate a
+    /// 1. The number of consecutive failed rounds after which to initiate a
     ///    view-change.
     ///
-    /// 1. The maximum amount of real time without a successful round
-    ///    after which to initiate a view-change.
+    /// 1. The amount of real time after which to initiate a view-change.
+    ///
+    /// 1. The maximum amount of real time without a successful round after
+    ///    which to initiate a view-change.
     #[inline]
     pub fn take(
         self
