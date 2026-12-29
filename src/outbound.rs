@@ -489,6 +489,7 @@ where
     fn collect_outbound<F>(
         &mut self,
         round: RoundID,
+        now: Instant,
         mut func: F
     ) -> Result<Option<Instant>, Self::CollectOutboundError>
     where
@@ -496,7 +497,6 @@ where
         let nparties = self.parties.len();
         let mut msgs: HashMap<PbftMsg, BitVec> =
             HashMap::with_capacity(nparties);
-        let now = Instant::now();
         let mut earliest = None;
         let round: u128 = round.into();
 
@@ -936,7 +936,7 @@ fn test_empty_collect_outbound() {
     let mut actual = HashSet::new();
 
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -961,7 +961,7 @@ fn test_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -985,7 +985,7 @@ fn test_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1009,7 +1009,7 @@ fn test_recv_prepare_collect_outbound_twice() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1019,7 +1019,7 @@ fn test_recv_prepare_collect_outbound_twice() {
     let expected: HashSet<OutboundGroup<PbftMsg>> = vec![].drain(..).collect();
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1052,7 +1052,7 @@ fn test_send_prepare_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1085,7 +1085,7 @@ fn test_recv_prepare_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1115,7 +1115,7 @@ fn test_send_prepare_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1145,7 +1145,7 @@ fn test_recv_commit_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1175,7 +1175,7 @@ fn test_send_prepare_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1205,7 +1205,7 @@ fn test_recv_complete_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1235,7 +1235,7 @@ fn test_send_prepare_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1265,7 +1265,7 @@ fn test_recv_fail_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1291,7 +1291,7 @@ fn test_send_prepare_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1317,7 +1317,7 @@ fn test_recv_prepare_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1343,7 +1343,7 @@ fn test_send_prepare_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1369,7 +1369,7 @@ fn test_recv_commit_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1395,7 +1395,7 @@ fn test_send_prepare_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1421,7 +1421,7 @@ fn test_recv_complete_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1447,7 +1447,7 @@ fn test_send_prepare_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1473,7 +1473,7 @@ fn test_recv_fail_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1504,7 +1504,7 @@ fn test_send_prepare_recv_prepare_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1535,7 +1535,7 @@ fn test_send_prepare_recv_prepare_ack_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1569,7 +1569,7 @@ fn test_recv_prepare_ack_send_prepare_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1600,7 +1600,7 @@ fn test_recv_prepare_send_prepare_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1634,7 +1634,7 @@ fn test_recv_prepare_ack_recv_prepare_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1668,7 +1668,7 @@ fn test_recv_prepare_recv_prepare_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1702,7 +1702,7 @@ fn test_send_prepare_recv_prepare_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1736,7 +1736,7 @@ fn test_send_prepare_recv_commit_ack_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1770,7 +1770,7 @@ fn test_recv_commit_ack_send_prepare_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1804,7 +1804,7 @@ fn test_recv_prepare_send_prepare_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1838,7 +1838,7 @@ fn test_recv_commit_ack_recv_prepare_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1872,7 +1872,7 @@ fn test_recv_prepare_recv_commit_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1906,7 +1906,7 @@ fn test_send_prepare_recv_prepare_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1940,7 +1940,7 @@ fn test_send_prepare_recv_complete_ack_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -1974,7 +1974,7 @@ fn test_recv_complete_ack_send_prepare_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2008,7 +2008,7 @@ fn test_recv_prepare_send_prepare_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2042,7 +2042,7 @@ fn test_recv_complete_ack_recv_prepare_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2076,7 +2076,7 @@ fn test_recv_prepare_recv_complete_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2110,7 +2110,7 @@ fn test_send_prepare_recv_prepare_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2144,7 +2144,7 @@ fn test_send_prepare_recv_fail_ack_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2178,7 +2178,7 @@ fn test_recv_fail_ack_send_prepare_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2212,7 +2212,7 @@ fn test_recv_prepare_send_prepare_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2246,7 +2246,7 @@ fn test_recv_fail_ack_recv_prepare_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2280,7 +2280,7 @@ fn test_recv_prepare_recv_fail_ack_send_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2305,7 +2305,7 @@ fn test_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2329,7 +2329,7 @@ fn test_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2353,7 +2353,7 @@ fn test_recv_commit_collect_outbound_twice() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2363,7 +2363,7 @@ fn test_recv_commit_collect_outbound_twice() {
     let expected: HashSet<OutboundGroup<PbftMsg>> = vec![].drain(..).collect();
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2389,7 +2389,7 @@ fn test_send_commit_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2415,7 +2415,7 @@ fn test_recv_prepare_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2448,7 +2448,7 @@ fn test_send_commit_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2481,7 +2481,7 @@ fn test_recv_commit_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2511,7 +2511,7 @@ fn test_send_commit_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2541,7 +2541,7 @@ fn test_recv_complete_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2571,7 +2571,7 @@ fn test_send_commit_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2601,7 +2601,7 @@ fn test_recv_fail_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2627,7 +2627,7 @@ fn test_send_commit_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2653,7 +2653,7 @@ fn test_recv_prepare_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2679,7 +2679,7 @@ fn test_send_commit_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2705,7 +2705,7 @@ fn test_recv_commit_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2731,7 +2731,7 @@ fn test_send_commit_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2757,7 +2757,7 @@ fn test_recv_complete_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2783,7 +2783,7 @@ fn test_send_commit_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2809,7 +2809,7 @@ fn test_recv_fail_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2843,7 +2843,7 @@ fn test_send_commit_recv_commit_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2877,7 +2877,7 @@ fn test_send_commit_recv_prepare_ack_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2911,7 +2911,7 @@ fn test_recv_prepare_ack_send_commit_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2945,7 +2945,7 @@ fn test_recv_commit_send_commit_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -2979,7 +2979,7 @@ fn test_recv_prepare_ack_recv_commit_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3013,7 +3013,7 @@ fn test_recv_commit_recv_prepare_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3044,7 +3044,7 @@ fn test_send_commit_recv_commit_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3075,7 +3075,7 @@ fn test_send_commit_recv_commit_ack_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3109,7 +3109,7 @@ fn test_recv_commit_ack_send_commit_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3140,7 +3140,7 @@ fn test_recv_commit_send_commit_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3174,7 +3174,7 @@ fn test_recv_commit_ack_recv_commit_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3208,7 +3208,7 @@ fn test_recv_commit_recv_commit_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3242,7 +3242,7 @@ fn test_send_commit_recv_commit_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3276,7 +3276,7 @@ fn test_send_commit_recv_complete_ack_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3310,7 +3310,7 @@ fn test_recv_complete_ack_send_commit_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3344,7 +3344,7 @@ fn test_recv_commit_send_commit_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3378,7 +3378,7 @@ fn test_recv_complete_ack_recv_commit_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3412,7 +3412,7 @@ fn test_recv_commit_recv_complete_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3446,7 +3446,7 @@ fn test_send_commit_recv_commit_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3480,7 +3480,7 @@ fn test_send_commit_recv_fail_ack_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3514,7 +3514,7 @@ fn test_recv_fail_ack_send_commit_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3548,7 +3548,7 @@ fn test_recv_commit_send_commit_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3582,7 +3582,7 @@ fn test_recv_fail_ack_recv_commit_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3616,7 +3616,7 @@ fn test_recv_commit_recv_fail_ack_send_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3641,7 +3641,7 @@ fn test_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3665,7 +3665,7 @@ fn test_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3689,7 +3689,7 @@ fn test_recv_complete_collect_outbound_twice() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3699,7 +3699,7 @@ fn test_recv_complete_collect_outbound_twice() {
     let expected: HashSet<OutboundGroup<PbftMsg>> = vec![].drain(..).collect();
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3725,7 +3725,7 @@ fn test_send_complete_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3751,7 +3751,7 @@ fn test_recv_prepare_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3777,7 +3777,7 @@ fn test_send_complete_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3803,7 +3803,7 @@ fn test_recv_commit_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3836,7 +3836,7 @@ fn test_send_complete_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3869,7 +3869,7 @@ fn test_recv_complete_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3902,7 +3902,7 @@ fn test_send_complete_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3935,7 +3935,7 @@ fn test_recv_fail_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3961,7 +3961,7 @@ fn test_send_complete_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -3987,7 +3987,7 @@ fn test_recv_prepare_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4013,7 +4013,7 @@ fn test_send_complete_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4039,7 +4039,7 @@ fn test_recv_commit_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4065,7 +4065,7 @@ fn test_send_complete_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4091,7 +4091,7 @@ fn test_recv_complete_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4117,7 +4117,7 @@ fn test_send_complete_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4143,7 +4143,7 @@ fn test_recv_fail_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4177,7 +4177,7 @@ fn test_send_complete_recv_complete_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4211,7 +4211,7 @@ fn test_send_complete_recv_prepare_ack_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4245,7 +4245,7 @@ fn test_recv_prepare_ack_send_complete_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4279,7 +4279,7 @@ fn test_recv_complete_send_complete_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4313,7 +4313,7 @@ fn test_recv_prepare_ack_recv_complete_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4347,7 +4347,7 @@ fn test_recv_complete_recv_prepare_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4381,7 +4381,7 @@ fn test_send_complete_recv_complete_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4415,7 +4415,7 @@ fn test_send_complete_recv_commit_ack_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4449,7 +4449,7 @@ fn test_recv_commit_ack_send_complete_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4483,7 +4483,7 @@ fn test_recv_complete_send_complete_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4517,7 +4517,7 @@ fn test_recv_commit_ack_recv_complete_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4551,7 +4551,7 @@ fn test_recv_complete_recv_commit_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4582,7 +4582,7 @@ fn test_send_complete_recv_complete_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4613,7 +4613,7 @@ fn test_send_complete_recv_complete_ack_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4647,7 +4647,7 @@ fn test_recv_complete_ack_send_complete_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4678,7 +4678,7 @@ fn test_recv_complete_send_complete_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4712,7 +4712,7 @@ fn test_recv_complete_ack_recv_complete_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4746,7 +4746,7 @@ fn test_recv_complete_recv_complete_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4780,7 +4780,7 @@ fn test_send_complete_recv_complete_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4814,7 +4814,7 @@ fn test_send_complete_recv_fail_ack_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4848,7 +4848,7 @@ fn test_recv_fail_ack_send_complete_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4882,7 +4882,7 @@ fn test_recv_complete_send_complete_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4916,7 +4916,7 @@ fn test_recv_fail_ack_recv_complete_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4950,7 +4950,7 @@ fn test_recv_complete_recv_fail_ack_send_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4974,7 +4974,7 @@ fn test_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -4998,7 +4998,7 @@ fn test_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5022,7 +5022,7 @@ fn test_recv_fail_collect_outbound_twice() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5032,7 +5032,7 @@ fn test_recv_fail_collect_outbound_twice() {
     let expected: HashSet<OutboundGroup<PbftMsg>> = vec![].drain(..).collect();
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5057,7 +5057,7 @@ fn test_send_fail_recv_prepare_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5082,7 +5082,7 @@ fn test_recv_prepare_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5107,7 +5107,7 @@ fn test_send_fail_recv_commit_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5132,7 +5132,7 @@ fn test_recv_commit_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5164,7 +5164,7 @@ fn test_send_fail_recv_complete_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5196,7 +5196,7 @@ fn test_recv_complete_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5228,7 +5228,7 @@ fn test_send_fail_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5260,7 +5260,7 @@ fn test_recv_fail_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5285,7 +5285,7 @@ fn test_send_fail_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5310,7 +5310,7 @@ fn test_recv_prepare_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5335,7 +5335,7 @@ fn test_send_fail_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5360,7 +5360,7 @@ fn test_recv_commit_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5385,7 +5385,7 @@ fn test_send_fail_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5410,7 +5410,7 @@ fn test_recv_complete_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5435,7 +5435,7 @@ fn test_send_fail_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5460,7 +5460,7 @@ fn test_recv_fail_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5493,7 +5493,7 @@ fn test_send_fail_recv_fail_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5526,7 +5526,7 @@ fn test_send_fail_recv_prepare_ack_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5559,7 +5559,7 @@ fn test_recv_prepare_ack_send_fail_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5592,7 +5592,7 @@ fn test_recv_fail_send_fail_recv_prepare_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5625,7 +5625,7 @@ fn test_recv_prepare_ack_recv_fail_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5658,7 +5658,7 @@ fn test_recv_fail_recv_prepare_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5691,7 +5691,7 @@ fn test_send_fail_recv_fail_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5724,7 +5724,7 @@ fn test_send_fail_recv_commit_ack_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5757,7 +5757,7 @@ fn test_recv_commit_ack_send_fail_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5790,7 +5790,7 @@ fn test_recv_fail_send_fail_recv_commit_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5823,7 +5823,7 @@ fn test_recv_commit_ack_recv_fail_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5856,7 +5856,7 @@ fn test_recv_fail_recv_commit_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5889,7 +5889,7 @@ fn test_send_fail_recv_fail_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5922,7 +5922,7 @@ fn test_send_fail_recv_complete_ack_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5955,7 +5955,7 @@ fn test_recv_complete_ack_send_fail_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -5988,7 +5988,7 @@ fn test_recv_fail_send_fail_recv_complete_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6021,7 +6021,7 @@ fn test_recv_complete_ack_recv_fail_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6054,7 +6054,7 @@ fn test_recv_fail_recv_complete_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6084,7 +6084,7 @@ fn test_send_fail_recv_fail_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6114,7 +6114,7 @@ fn test_send_fail_recv_fail_ack_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6147,7 +6147,7 @@ fn test_recv_fail_ack_send_fail_recv_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6177,7 +6177,7 @@ fn test_recv_fail_send_fail_recv_fail_ack_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6210,7 +6210,7 @@ fn test_recv_fail_ack_recv_fail_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
@@ -6243,7 +6243,7 @@ fn test_recv_fail_recv_fail_ack_send_fail_collect_outbound() {
 
     let mut actual = HashSet::new();
     outbound
-        .collect_outbound(round_id, |msg| {
+        .collect_outbound(round_id, Instant::now(), |msg| {
             actual.insert(msg);
         })
         .unwrap();
