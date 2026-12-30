@@ -35,6 +35,7 @@ use std::time::Instant;
 
 use bitvec::prelude::BitVec;
 use bitvec::prelude::bitvec;
+use constellation_common::config::Create;
 use constellation_common::hashid::HashAlgo;
 use constellation_common::hashid::HashID;
 use constellation_consensus_common::oper::OperBatch;
@@ -2049,16 +2050,14 @@ where
     }
 }
 
-impl<H, Types> ProtoState<Types> for PBFTProtoState<H, Types::PartyID>
+impl<H, PartyID> Create for PBFTProtoState<H, PartyID>
 where
     H: Default + HashAlgo,
     H::HashID: Clone + Debug + Display + Eq + Hash,
-    Types: PartyTypes + RoundPartyIDTypes
+    PartyID: Clone + Display + Eq + Hash
 {
     type Config = PBFTProtoStateConfig;
     type CreateError = Infallible;
-    type Oper = PBFTRoundResult<PbftRequest>;
-    type UpdateError = PBFTProtoStateUpdateError<H::HashID>;
 
     fn create(config: Self::Config) -> Result<Self, Self::CreateError> {
         let (
@@ -2084,13 +2083,23 @@ where
             party_hashes: party_hashes,
             hash_parties: hash_parties,
             leader: PBFTLeader::None { hint: None },
-            // XXX use a size hint here.  Also calculate number of
-            // hashes per payload.
+            // ISSUE 18: Use a size hint here.  Also calculate number
+            // of hashes per payload.
             pending: OperBatches::new(16),
             self_hash: self_hash,
             hash: hash
         })
     }
+}
+
+impl<H, Types> ProtoState<Types> for PBFTProtoState<H, Types::PartyID>
+where
+    H: Default + HashAlgo,
+    H::HashID: Clone + Debug + Display + Eq + Hash,
+    Types: PartyTypes + RoundPartyIDTypes
+{
+    type Oper = PBFTRoundResult<PbftRequest>;
+    type UpdateError = PBFTProtoStateUpdateError<H::HashID>;
 
     fn update<P>(
         &mut self,
