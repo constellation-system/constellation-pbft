@@ -5,7 +5,8 @@ run-name: Push to devel by ${{ github.actor }}
 env:
   LINT_FLAGS: -W clippy::all -W clippy::pedantic -W clippy::cargo
   RUST_NIGHTLY_TOOLCHAIN: 'nightly-2026-08-14'
-  LLVM_VERSION: 19
+  RUST_STABLE_TOOLCHAIN: 1.97.1
+  LLVM_VERSION: 22
 
 on:
   push:
@@ -17,7 +18,7 @@ permissions: {}
 jobs:
   format:
     name: Format check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -56,7 +57,7 @@ jobs:
 
   check:
     name: Compile warnings
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -77,7 +78,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
 
@@ -93,7 +94,7 @@ jobs:
 
   lint:
     name: Lint check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       checks: write
@@ -115,7 +116,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
           components: clippy
@@ -133,7 +134,7 @@ jobs:
 
   audit:
     name: Dependency audit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -154,7 +155,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
 
@@ -176,7 +177,7 @@ jobs:
 
   license:
     name: License header check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -199,7 +200,7 @@ jobs:
 
   dep-branches:
     name: Constellation dependency branch check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -220,7 +221,7 @@ jobs:
       - name: Check branches for constellation dependencies
         run: |
           if `cargo tree | grep github.com/constellation-system | sed  's/[^?]*?//' | sed 's/#.*//' | sed 's/branch=//' | grep -Evq "^devel$"`; then
-            echo "Constellation depnedencies not on devel branch:"
+            echo "Constellation dependencies not on devel branch:"
             cargo tree | grep github.com/constellation-system
             exit 1
           fi
@@ -233,7 +234,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        os: [ubuntu-24.04, macos-14]
+        os: [ubuntu-26.04, macos-26]
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
@@ -252,7 +253,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
 
@@ -260,10 +261,10 @@ jobs:
         uses: ConorMacBride/install-package@v1
         with:
           apt: libkrb5-dev llvm-${{ env.LLVM_VERSION }}
-          brew: llvm
+          brew: llvm@${{ env.LLVM_VERSION }}
 
       - name: Run tests
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-26.04'
         uses: actions-rs/cargo@v1
         with:
           command: test
@@ -272,7 +273,7 @@ jobs:
           LLVM_PROFILE_FILE: 'target/coverage/profile_%m_%p.profraw'
 
       - name: Run tests
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-26'
         uses: actions-rs/cargo@v1
         with:
           command: test
@@ -282,7 +283,7 @@ jobs:
           LLVM_PROFILE_FILE: 'target/coverage/${{ runner.os }}_%m_%p.profraw'
 
       - name: Generate coverage report
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-26.04'
         run: |
           llvm-profdata-${{ env.LLVM_VERSION }} merge --sparse target/coverage/*.profraw -o target/coverage/coverage.profdata
           SRCS=""
@@ -293,15 +294,15 @@ jobs:
           llvm-cov-${{ env.LLVM_VERSION }} export --format=lcov --ignore-filename-regex="$HOME/.cargo/*|/rustc/" --instr-profile=target/coverage/coverage.profdata `echo $TESTBINS` `echo $SRCS` > target/coverage/${{ runner.os }}-coverage.lcov
 
       - name: Generate coverage report
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-26'
         run: |
-          /opt/homebrew/opt/llvm/bin/llvm-profdata merge --sparse target/coverage/*.profraw -o target/coverage/coverage.profdata
+          /opt/homebrew/opt/llvm@${{ env.LLVM_VERSION }}/bin/llvm-profdata merge --sparse target/coverage/*.profraw -o target/coverage/coverage.profdata
           SRCS=""
           for f in `find src -type f -regex ".*\.rs"`; do SRCS+="$f "; done
           TESTBINS=""
           CRATE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]' | cut -f2 -d"/")
           for f in `find target/debug/deps -type f -regex "target/debug/deps/${CRATE_NAME//-/_}\-[0-9a-f]*$"`; do TESTBINS+="$f "; done
-          /opt/homebrew/opt/llvm/bin/llvm-cov export --format=lcov --ignore-filename-regex="$HOME/.cargo/*|/rustc/" --instr-profile=target/coverage/coverage.profdata `echo $TESTBINS` `echo $SRCS` > target/coverage/${{ runner.os }}-coverage.lcov
+          /opt/homebrew/opt/llvm@${{ env.LLVM_VERSION }}/bin/llvm-cov export --format=lcov --ignore-filename-regex="$HOME/.cargo/*|/rustc/" --instr-profile=target/coverage/coverage.profdata `echo $TESTBINS` `echo $SRCS` > target/coverage/${{ runner.os }}-coverage.lcov
 
       - name: Upload coverage data
         uses: actions/upload-artifact@v4
@@ -318,7 +319,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        os: [ubuntu-24.04, macos-14]
+        os: [ubuntu-26.04, macos-26]
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
@@ -337,7 +338,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
 
@@ -347,14 +348,14 @@ jobs:
           apt: libkrb5-dev
 
       - name: Run tests
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-26.04'
         uses: actions-rs/cargo@v1
         with:
           command: test
           args: --release
 
       - name: Run tests
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-26'
         uses: actions-rs/cargo@v1
         with:
           command: test
@@ -363,7 +364,7 @@ jobs:
   pages:
     name: Generate pages content
     needs: [test-debug, test-release]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -384,7 +385,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
 
@@ -393,15 +394,15 @@ jobs:
         with:
           apt: libkrb5-dev lcov
 
-      - name: Download ubuntu-24.04 coverage
+      - name: Download ubuntu-26.04 coverage
         uses: actions/download-artifact@v4
         with:
-          name: coverage-ubuntu-24.04
+          name: coverage-ubuntu-26.04
 
-      - name: Download macos-14 coverage
+      - name: Download macos-26 coverage
         uses: actions/download-artifact@v4
         with:
-          name: coverage-macos-14
+          name: coverage-macos-26
 
       - name: Merge lcov files
         run: lcov -a Linux-coverage.lcov -t linux -a macOS-coverage.lcov -t macos -o coverage.lcov
@@ -445,7 +446,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [pages]
     permissions:
       pages: write

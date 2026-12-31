@@ -5,7 +5,8 @@ run-name: Pull request for ${{ github.head_ref }} to ${{ github.base_ref }} by $
 env:
   LINT_FLAGS: -W clippy::all -W clippy::pedantic -W clippy::cargo
   RUST_NIGHTLY_TOOLCHAIN: 'nightly-2026-08-14'
-  LLVM_VERSION: 19
+  RUST_STABLE_TOOLCHAIN: 1.97.1
+  LLVM_VERSION: 22
 
 on:
   pull_request:
@@ -18,7 +19,7 @@ permissions: {}
 jobs:
   format:
     name: Format check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -57,7 +58,7 @@ jobs:
 
   check:
     name: Compile warnings
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -78,7 +79,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
 
@@ -94,7 +95,7 @@ jobs:
 
   lint:
     name: Lint check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       checks: write
@@ -116,7 +117,7 @@ jobs:
       - name: Setup toolchain
         uses: actions-rs/toolchain@v1
         with:
-          toolchain: stable
+          toolchain: ${{ env.RUST_STABLE_TOOLCHAIN }}
           profile: minimal
           override: true
           components: clippy
@@ -134,7 +135,7 @@ jobs:
 
   license:
     name: License header check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -157,7 +158,7 @@ jobs:
 
   dep-branches:
     name: Constellation dependency branch check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
